@@ -24,3 +24,10 @@ Can you think of a way to get the motor to stop in the exact position we want it
 
 * Step 3
 Implement the strategy from the discussion in step 2.
+
+
+* Step 4
+Build your own swerve drive controller! Using what you know about energizing motors, reading an encoder, try adding the code needed to both steer and drive a swerve drive module. To do this, you'll need to figure out the address of the motor driver hooked up to the second motor the swerve drive module you're using, and add the necessary code to drive the motor. Use an XBox controller to drive the wheel forward and backwards, and turn the wheel left and right.
+
+Discussion
+What the limitations of this type of drive system?
