@@ -14,10 +14,13 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.PubSubOption;
 import edu.wpi.first.networktables.StringSubscriber;
 import edu.wpi.first.wpilibj.TimedRobot;
+import edu.wpi.first.wpilibj.XboxController;
+import edu.wpi.first.wpilibj.shuffleboard.BuiltInWidgets;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 
 public class Robot extends TimedRobot {
 
-  NetworkTableInstance defaultNetworkTable;
+  NetworkTableInstance defaultNetworkTableInstance;
   final StringSubscriber turnDirection;
 
   private final SparkMax turnMotor;
@@ -25,22 +28,25 @@ public class Robot extends TimedRobot {
 
   public Robot() {
 
-    defaultNetworkTable = NetworkTableInstance.getDefault();
-    NetworkTable datatable = defaultNetworkTable.getTable("SmartDashboard");
+    defaultNetworkTableInstance = NetworkTableInstance.getDefault();
 
-    turnDirection = datatable.getStringTopic("turnDirection").subscribe("", PubSubOption.keepDuplicates(true), PubSubOption.sendAll(true));
+    Shuffleboard.getTab("My Tab")
+      .add("turnDirection", "")
+      .withWidget(BuiltInWidgets.kTextView);
 
-    turnMotor = new SparkMax(24, MotorType.kBrushless);    
+    NetworkTable shuffleboardNetworkTable = defaultNetworkTableInstance.getTable("Shuffleboard");
+    turnDirection = shuffleboardNetworkTable.getStringTopic("My Tab/turnDirection").subscribe("", PubSubOption.keepDuplicates(true), PubSubOption.sendAll(true));
+
     turnMotorConfig = new SparkMaxConfig();
     turnMotorConfig.smartCurrentLimit(40);
-
+    turnMotor = new SparkMax(24, MotorType.kBrushless);    
     turnMotor.configure(turnMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
     // Set up a listener for changes to the value
     // defaultNetworkTable.addListener(stringSubscriber, 
     //   EnumSet.of(NetworkTableEvent.Kind.kValueAll),
     //   event -> {
-    //         put code here to handle the change
+    //         
     //   });
   }
   @Override
@@ -48,12 +54,10 @@ public class Robot extends TimedRobot {
 
   }
 
-  String lastTurnDirection = "";
   @Override
   public void teleopPeriodic(){
     var direction = turnDirection.get();
-    if( direction == lastTurnDirection ) return;
-    lastTurnDirection = direction;
+    System.out.println(direction);
 
     if( direction.equals("left") ) {
       turnMotor.set(-0.5);
@@ -62,5 +66,6 @@ public class Robot extends TimedRobot {
     } else {
       turnMotor.set(0);
     }
+    
   }
 }
